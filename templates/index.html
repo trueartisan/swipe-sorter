@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swipe Sorter</title>
+<link rel="icon" href="/static/icon.png">
+<link rel="stylesheet" href="/static/style.css?v={{ asset_ver }}">
+</head>
+<body>
+
+<div id="setup-screen" class="screen hidden">
+  <div class="setup-box">
+    <h1>Swipe Sorter</h1>
+    <p class="sub">Choose the folder(s) with your photos and videos.</p>
+
+    <div id="recent-box" class="hidden">
+      <button id="btn-continue" class="primary wide">CONTINUE</button>
+      <p id="recent-list" class="small"></p>
+    </div>
+
+    <button id="btn-pick" class="primary wide">📁 Choose Different Folder</button>
+
+    <ul id="folder-list"></ul>
+    <button id="btn-start" class="primary wide hidden">Start sorting</button>
+    <p id="setup-error" class="error"></p>
+    <p class="small">Swipe Sorter v{{ app_version }}</p>
+  </div>
+  <button id="btn-quit-setup" class="link quit">Quit</button>
+</div>
+
+<div id="status-screen" class="screen hidden">
+  <h1>Indexing your files…</h1>
+  <div class="progress-bar"><div id="progress-fill"></div></div>
+  <p id="progress-text">Starting…</p>
+  <p class="small">The first scan of a large library can take a few minutes. After that it opens instantly.</p>
+</div>
+
+<div id="main-screen" class="screen hidden">
+  <header>
+    <button id="btn-change" class="link">← Change folder</button>
+    <div id="stats">0 / 0</div>
+    <button id="btn-quit" class="link">Quit</button>
+  </header>
+
+  <div id="workspace">
+    <aside class="rail" id="rail-before">
+      <div class="rail-title">◀ Just sorted</div>
+      <div class="rail-grid" id="grid-before"></div>
+      <div class="drop-slot" id="slot-a" data-slot="a"><span class="slot-hint">Drag a photo here<br>to compare</span></div>
+      <div class="folder-slots" id="folder-slots">
+        <div class="fslot" id="fslot-1" data-n="1" style="--c:79,157,255">
+          <span class="f-key">1</span><span class="f-count">0</span>
+          <span class="f-icon">📂</span>
+          <input class="f-name" maxlength="40" placeholder="Folder1" spellcheck="false" autocomplete="off" title="Click to name this folder">
+        </div>
+        <div class="fslot" id="fslot-2" data-n="2" style="--c:240,180,41">
+          <span class="f-key">2</span><span class="f-count">0</span>
+          <span class="f-icon">📂</span>
+          <input class="f-name" maxlength="40" placeholder="Folder2" spellcheck="false" autocomplete="off" title="Click to name this folder">
+        </div>
+        <div class="fslot" id="fslot-3" data-n="3" style="--c:176,124,255">
+          <span class="f-key">3</span><span class="f-count">0</span>
+          <span class="f-icon">📂</span>
+          <input class="f-name" maxlength="40" placeholder="Folder3" spellcheck="false" autocomplete="off" title="Click to name this folder">
+        </div>
+      </div>
+    </aside>
+
+    <div id="stage">
+      <div id="card-area">
+        <div id="empty-msg" class="hidden">🎉 All done! Nothing left to sort.</div>
+        <div id="card-stack"></div>
+        <div id="stamp-keep" class="stamp">KEEP</div>
+        <div id="stamp-delete" class="stamp">DELETE</div>
+      </div>
+
+      <div id="controls">
+        <button id="btn-undo" title="Undo (Z)">↩</button>
+        <button id="btn-delete" title="Delete (←)">✕</button>
+        <button id="btn-keep" title="Keep (→)">✓</button>
+        <button id="btn-compare" title="Put this photo in Compare (C)">⇄</button>
+      </div>
+      <p class="hint">Swipe the photo · Tap to enlarge · Drag in comparison· Keys ← → Z C · 1 2 3 = folders</p>
+    </div>
+
+    <aside class="rail" id="rail-after">
+      <div class="rail-title">Next ▶</div>
+      <div class="rail-grid" id="grid-after"></div>
+      <div class="drop-slot" id="slot-b" data-slot="b"><span class="slot-hint">…and another here</span></div>
+    </aside>
+  </div>
+</div>
+
+<div id="viewer" class="hidden">
+  <div id="viewer-media"></div>
+  <div id="viewer-info"></div>
+  <p class="small">Tap anywhere or press Esc to close</p>
+</div>
+
+<div id="compare" class="hidden">
+  <button id="cmp-cancel" class="link cmp-close">✕ Cancel (Esc)</button>
+  <div class="cmp-panes">
+    <div class="cmp-pane" id="cmp-a">
+      <div class="cmp-media" data-side="a">
+        <div class="cmp-photo"></div>
+        <div class="cmp-stamp">KEEP ONLY THIS</div>
+        <button class="cmp-pick" data-act="keep,delete">◀ Keep only this</button>
+      </div>
+      <div class="cmp-info"></div>
+    </div>
+    <div class="cmp-pane" id="cmp-b">
+      <div class="cmp-media" data-side="b">
+        <div class="cmp-photo"></div>
+        <div class="cmp-stamp">KEEP ONLY THIS</div>
+        <button class="cmp-pick" data-act="delete,keep">Keep only this ▶</button>
+      </div>
+      <div class="cmp-info"></div>
+    </div>
+    <div class="cmp-mid">
+      <button class="cmp-round keep" data-act="keep,keep"><b>✓ ✓</b><small>Keep both</small></button>
+      <button class="cmp-round del" data-act="delete,delete"><b>✕ ✕</b><small>Delete both</small></button>
+    </div>
+  </div>
+  <p class="cmp-hint">Swipe the left photo ← or the right photo → to keep only that one</p>
+  <p id="cmp-error" class="error"></p>
+</div>
+
+<div id="bye-screen" class="screen hidden">
+  <h1>Swipe Sorter is closed</h1>
+  <p class="small">Your progress is saved. You can close this window.</p>
+</div>
+
+<script src="/static/app.js?v={{ asset_ver }}"></script>
+</body>
+</html>

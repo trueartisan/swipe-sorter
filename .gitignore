@@ -1,0 +1,33 @@
+# Python / build output
+__pycache__/
+*.pyc
+.venv/
+build/
+dist/
+dist_installer/
+*.spec
+
+# Model file is large: download it separately (see README) or ship it in the installer Release
+models/
+*.onnx
+
+# Per-user data and logs created while running from source
+.swipesort_*
+swipesort.log
+config.json
+
+# Local backups and scratch
+_backup_*/
+_models/
+_lookalike_candidate/
+*.bak
+*.log
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+
+# Release installer (136 MB, over the GitHub 100 MB limit): upload only as a Release asset
+Swipe Sorter - release/

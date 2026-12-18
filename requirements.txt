@@ -1,0 +1,5 @@
+flask>=2.3
+pillow>=10.0
+pi-heif>=0.15
+onnxruntime>=1.17
+numpy>=1.24
